@@ -4,8 +4,8 @@ A frontend-only React and TypeScript site built with Vite. Run `npm ci` and `npm
 
 ## Content
 
-- Edit the slides, contact links, and featured YouTube messages in `src/content.ts`. The selected videos are static and can be updated using their YouTube IDs.
-- Weekly times are in Eastern Time. Update the schedule in the gathering links in `src/main.tsx`, slide text in `src/content.ts`, and the joining details in `src/Details.tsx` together.
+- Edit the slides, contact links, and featured YouTube messages in `src/content.ts`. The video library embeds a curated set of messages with the YouTube privacy-enhanced player. Keep the pastor and study links in `src/Sections.tsx` in sync when changing the list.
+- Weekly times are in Eastern Time. Update the schedule in the gathering links in `src/main.tsx`, slide text in `src/content.ts`, and the joining details in `src/Sections.tsx` together.
 - [Church homepage](https://abidinglife.net/church) and [leadership page](https://abidinglife.net/leadership) provide the schedule, contact information, and pastor profiles and portraits. The three wide WebP images are AI-generated illustrations of worship, fellowship, and Bible study. They do not depict the actual congregation.
 - [Sunday service instructions](https://www.youtube.com/watch?v=ZTYdr7Wkicg) direct Zoom requests to [Project Grace Movement](https://www.facebook.com/projectgracemovement/).
 - Prayer requests use the visitor’s email app. Donations and newsletter registrations stay on the church’s existing website. This site has no backend or visitor database.

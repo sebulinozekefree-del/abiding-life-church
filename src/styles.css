@@ -66,7 +66,7 @@ h3 { font-size:28px; letter-spacing:-.02em }
 button:active, .pill:active { transform:scale(.975) }
 
 /* Navigation */
-header { position:absolute; inset:0 0 auto; color:white; z-index:3; border-bottom:1px solid #ffffff30 }
+header { position:fixed; inset:0 0 auto; color:white; z-index:3; border-bottom:1px solid #ffffff30 }
 .nav-row { display:flex; height:var(--header); align-items:center; justify-content:space-between; gap:24px }
 .brand { display:flex; align-items:center; gap:11px; width:max-content }
 .brand span { font:500 32px/.99 var(--serif); padding-top:5px; letter-spacing:-.035em }
@@ -77,7 +77,7 @@ nav > a::after, .expand::after {
   content:''; position:absolute; inset:auto 0 3px; height:2px; background:var(--gold);
   transform:scaleX(0); transition:transform .22s;
 }
-nav [aria-current]::after, nav [aria-expanded=true]::after { transform:scaleX(1) }
+nav [aria-current]::after, .active .expand::after, nav [aria-expanded=true]::after { transform:scaleX(1) }
 .expand[aria-expanded=true] svg { transform:rotate(180deg) }
 .dropdown { position:relative }
 .links {
@@ -129,12 +129,12 @@ h1 em { display:block; letter-spacing:-.032em }
 /* Weekly gatherings */
 #gatherings { background:var(--cream); border-bottom:1px solid #e8e2d6 }
 .gathering-row { display:grid; grid-template-columns:repeat(3,1fr); padding-block:clamp(38px,4.6svh,62px) }
-.gathering-row button {
+.gathering-row a {
   display:flex; align-items:center; text-align:left; gap:clamp(14px,1.45vw,22px);
   padding-inline:clamp(20px,3.2vw,44px); border-left:1px solid var(--rule);
 }
-.gathering-row button:first-child { padding-left:0; border:0 }
-.gathering-row button:last-child { padding-right:0 }
+.gathering-row a:first-child { padding-left:0; border:0 }
+.gathering-row a:last-child { padding-right:0 }
 .gathering-row strong { display:block; font:500 clamp(24px,2vw,34px)/1.08 var(--serif); margin:6px 0; letter-spacing:-.035em }
 .gathering-row span span { color:var(--muted); font-size:clamp(14px,1.1vw,18px) }
 .symbol { background:#f1e7d4; color:#936023; width:clamp(60px,5vw,82px); aspect-ratio:1 }
@@ -144,57 +144,28 @@ h1 em { display:block; letter-spacing:-.032em }
 /* Church and messages */
 .split { display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8%; padding-block:clamp(82px,8vw,152px) }
 .split > img { width:100%; height:100%; min-height:430px; aspect-ratio:1.16; object-fit:cover; object-position:71% center; border-radius:20px }
-.split p:not(.eyebrow), .panel p:not(.eyebrow), .panel ul { color:var(--muted); font-size:17px; line-height:1.7; margin-top:14px; max-width:35em }
+.split p:not(.eyebrow), .band article p:not(.eyebrow) { color:var(--muted); font-size:17px; line-height:1.7; margin-top:14px; max-width:35em }
 .split .actions { margin-top:32px; gap:26px }
-#messages { background:var(--cream) }
-.sermons { margin:30px 0; border-bottom:1px solid var(--rule) }
-.sermons a, .external { display:flex; gap:18px; align-items:center; border-top:1px solid var(--rule); padding:20px 0; font-weight:600; font-size:18px }
-.sermons svg:last-child, .external svg { margin-left:auto }
-.sermons .circle { color:var(--bronze); border:1px solid #d1c1a8; width:42px; height:42px }
-.sermons .circle svg { margin:0 0 0 2px }
-.sermons small, article small { display:block; font-size:14px; color:var(--muted); font-weight:400; margin-top:4px }
-
 /* Footer */
 footer { background:#23221d; color:#fffdf7 }
 .footer-top { padding-block:90px; display:grid; grid-template-columns:2fr 1fr 1fr; gap:40px }
-.footer-top a, .footer-top button { display:flex; align-items:center; gap:10px; width:fit-content; padding-block:8px; color:#f2ede4dc }
+.footer-top a { display:flex; align-items:center; gap:10px; width:fit-content; padding-block:8px; color:#f2ede4dc }
 .footer-top svg { color:var(--gold) }
 .footer-top h3 { margin-bottom:16px }
 .footer-bottom { border-top:1px solid #ffffff40; display:flex; align-items:center; gap:32px; padding:36px 0 }
 .footer-bottom > small { color:#dedacc; margin-left:auto }
 
-/* Detail views */
-body:has(dialog[open]) { overflow:hidden }
-dialog { color:var(--ink); border:0; border-radius:22px; padding:0; width:min(520px,94vw); max-height:90dvh; background:#fffdf8 }
-dialog[open] { animation:enter .28s ease-out }
-dialog::backdrop { background:#120f0b9e; backdrop-filter:blur(6px) }
-.panel { padding:50px 38px 38px }
-.close { position:absolute; top:20px; right:20px; width:38px; height:38px; background:#f3eee5 }
-.panel h2 { font-size:46px; margin:26px 0 14px }
-.panel .eyebrow { font-size:11px }
-.time { display:flex; align-items:center; gap:10px; color:var(--bronze); font-weight:550 }
-.panel .pill, .external:first-of-type { margin-top:26px }
-.external { font-size:16px; padding-block:17px }
-.pill + .external { margin-top:28px }
-.external:last-child { padding-bottom:0 }
-.panel p a { text-decoration:underline }
-article { display:flex; gap:18px; margin-top:24px }
-article img { width:74px; height:74px; border-radius:50%; object-fit:cover }
-.panel article p:not(.eyebrow) { font-size:15px; line-height:1.55; margin-top:10px }
-blockquote { font:italic 26px/1.4 var(--serif); margin-top:24px; border-left:2px solid var(--gold); padding-left:18px }
-cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color:var(--bronze) }
-
 @media (hover:hover) {
   .gold:hover { background:#ffdfa4 }
   .dark:hover { background:#4f412f }
   .outline:hover, .hero .outline:hover { color:var(--ink); background:#fffaf0; border-color:#fffaf0 }
-  .text-link:hover, .external:hover, .sermons a:hover { color:var(--bronze) }
-  .links > *:hover, .close:hover { background:#eee3cf }
+  .text-link:hover { color:var(--bronze) }
+  .links > *:hover { background:#eee3cf }
   nav > a:hover::after, .expand:hover::after { transform:scaleX(1) }
   .scroll:hover svg { transform:translateY(4px) }
-  .gathering-row button:hover .symbol, .sermons a:hover .circle { background:var(--gold); color:var(--ink) }
-  .gathering-row button:hover .diagonal, .external:hover svg, .gold:hover svg { transform:translate(3px,-3px) }
-  .footer-top a:hover, .footer-top button:hover { color:var(--gold) }
+  .gathering-row a:hover .symbol { background:var(--gold); color:var(--ink) }
+  .gathering-row a:hover .diagonal, .gold:hover svg { transform:translate(3px,-3px) }
+  .footer-top a:hover { color:var(--gold) }
 }
 
 @media (min-width:981px) and (max-height:830px) {
@@ -214,7 +185,7 @@ cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color
   .brand span { font-size:28px }
   .brand small { font-size:8.5px }
   .give { min-width:98px; height:42px }
-  .gathering-row button { gap:12px; padding-inline:1.6vw }
+  .gathering-row a { gap:12px; padding-inline:1.6vw }
   .symbol { width:54px }
   .gathering-row .diagonal { width:20px }
   .split { gap:6% }
@@ -247,7 +218,7 @@ cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color
   .gathering-row strong { font-size:22px }
   .gathering-row .diagonal { display:none }
   .gathering-row span span { font-size:clamp(12px,1.55vw,13px) }
-  .gathering-row button { gap:9px; padding-inline:1.2vw }
+  .gathering-row a { gap:9px; padding-inline:1.2vw }
   .symbol { width:44px }
   .split { padding-block:66px; gap:5% }
   .split p:not(.eyebrow) { font-size:16px }
@@ -292,7 +263,7 @@ cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color
   .pager .circle { width:42px; height:42px }
   .counter { margin-right:auto; font-size:12px }
   .gathering-row { display:block; padding-block:6px }
-  .gathering-row button { width:100%; gap:18px; border:0; border-top:1px solid var(--rule); padding:24px 0 }
+  .gathering-row a { width:100%; gap:18px; border:0; border-top:1px solid var(--rule); padding:24px 0 }
   .gathering-row strong { font-size:25px; margin:3px 0 }
   .gathering-row span span { font-size:14px }
   .gathering-row .diagonal { display:block; width:22px }
@@ -303,18 +274,12 @@ cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color
   .split h2 { font-size:clamp(44px,12vw,62px); margin:22px 0 14px }
   .split .pill { padding-inline:18px; min-height:50px; font-size:14px }
   .text-link { font-size:14px }
-  .sermons a { font-size:16px; gap:12px }
   .footer-top { grid-template-columns:1fr 1fr; gap:36px 12px; padding-block:54px; font-size:15px }
   .footer-top h3 { font-size:24px }
   .footer-top > div:first-child { grid-column:1 / -1 }
   .footer-bottom { display:grid; grid-template-columns:1fr auto; gap:24px }
   .footer-bottom small { margin-left:0 }
   .footer-bottom > small { grid-row:2; grid-column:1 / -1; font-size:12px }
-  .panel { padding:42px 24px 32px }
-  .panel h2 { font-size:39px }
-  .panel p:not(.eyebrow), .panel ul { font-size:16px }
-  article { gap:12px }
-  article img { width:56px; height:56px }
 }
 @media (max-width:429px) {
   .hero .intro { min-height:3lh; text-wrap:balance }
@@ -335,4 +300,101 @@ cite { display:block; font:500 14px 'DM Sans',sans-serif; margin-top:10px; color
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior:auto }
   *, *::before, *::after { animation:none !important; transition:none !important }
+}
+
+/* One-page navigation */
+header { transition:background-color .24s }
+header.compact { background:#221e18fa; box-shadow:0 3px 18px #17120c1c }
+.compact .nav-row { height:74px }
+.compact .brand img { max-height:46px }
+section, footer { scroll-margin-top:74px }
+article[id] { scroll-margin-top:114px }
+.band { padding-block:clamp(70px,6vw,110px) }
+.band h2 { margin-bottom:42px }
+.tinted { background:var(--cream) }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9% }
+.pair article, .foundations article { display:flex; flex-direction:column; align-items:flex-start }
+.pair article { position:relative }
+.pair article + article::before { content:''; position:absolute; top:0; bottom:0; left:-10%; border-left:1px solid var(--rule) }
+.pair p:last-of-type, .foundations p { margin-bottom:auto }
+.person { display:flex; align-items:center; gap:clamp(18px,2vw,36px); margin-bottom:12px }
+.person h3, .pair h3 { font-size:clamp(34px,3vw,52px); letter-spacing:-.04em }
+.role { display:block; margin-bottom:12px; color:var(--bronze); font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase }
+.portrait {
+  position:relative; width:clamp(110px,10vw,154px); flex:none; aspect-ratio:1; overflow:hidden; border-radius:50%;
+  outline:1px solid #c7ad80; outline-offset:5px; margin:6px; background:var(--rule);
+}
+.portrait img { width:100%; height:100%; object-fit:cover }
+.ken img { object-position:50% 37%; transform:scale(1.08); transform-origin:right center }
+.eve img { transform:scale(1.17); transform-origin:86% 13% }
+.profiles .text-link, #resources .text-link { margin-top:20px }
+.foundations { display:grid; grid-template-columns:repeat(3,1fr); gap:5% }
+.foundations h3, #resources h3 { font-size:clamp(30px,2.35vw,42px) }
+.foundations article { border-top:1px solid #c7ad80; padding-top:30px }
+.foundations cite, .time { display:flex; align-items:center; gap:10px; color:var(--bronze); font-style:normal; font-weight:600; font-size:15px }
+.foundations cite { margin-top:22px }
+.time { margin-bottom:22px }
+.pair .actions, #connect .pill { margin-top:28px; gap:18px }
+.pair .pill { min-height:50px; padding:0 22px }
+#connect h2 { font-size:clamp(38px,4vw,68px); margin-bottom:4px }
+#connect p a { text-decoration:underline }
+#resources article + article { border-top:1px solid var(--rule); padding-top:30px; margin-top:30px }
+#resources img { object-position:74% center }
+#resources h2 { margin-bottom:36px }
+
+/* Sermons and Bible studies */
+#messages { background:#25221c; color:#fffdf7 }
+#messages em, #messages .eyebrow, #messages .text-link { color:var(--gold) }
+.library-heading, .byline { display:flex; justify-content:space-between; align-items:baseline; gap:15px }
+.library { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(360px,1fr); gap:5% }
+.screen iframe { display:block; width:100%; aspect-ratio:16/9; min-height:200px; border:0; border-radius:16px; background:#100f0d }
+.screen h3 { margin:27px 0 10px; font-size:clamp(30px,2.75vw,46px) }
+.byline { font-size:15px; color:#e5dfd4; flex-wrap:wrap }
+.byline a { display:flex; align-items:center; gap:4px; color:var(--gold) }
+.filters { display:flex; gap:8px; margin-bottom:14px }
+.filters button { padding:10px 16px; border-radius:30px; font-size:14px; border:1px solid #fff3; font-weight:550 }
+.filters [aria-pressed=true], .playlist button[aria-current=true] .circle { background:var(--gold); color:var(--ink); border-color:var(--gold) }
+.playlist button { display:flex; align-items:center; gap:14px; padding:15px 0; width:100%; text-align:left; font-size:16px; font-weight:550; border-bottom:1px solid #ffffff26 }
+.playlist button[aria-current=true] { color:var(--gold) }
+.playlist .circle { width:38px; height:38px; border:1px solid #fff4; padding-left:2px }
+.playlist small, .playlist .duration { display:block; color:#d2cbbc; font-size:13px; font-weight:400; margin-top:4px }
+.playlist .duration { margin-left:auto; font-variant-numeric:tabular-nums }
+@media (hover:hover) {
+  .filters button:hover, .playlist button:hover .circle { border-color:var(--gold) }
+  .playlist button:hover, .byline a:hover { color:var(--gold) }
+}
+@media (max-width:980px) {
+  .pair { gap:7% }
+  .pair article + article::before { left:-7.5% }
+  .band article p:not(.eyebrow) { font-size:16px }
+  .library { grid-template-columns:1fr; gap:32px }
+  .foundations { gap:3% }
+  .person { gap:14px }
+  .role { font-size:11px }
+  .portrait { width:90px }
+  .pair h3 { font-size:31px }
+  .time { font-size:14px }
+  #resources img { aspect-ratio:auto; min-width:0 }
+}
+@media (max-width:750px) {
+  .band { padding-block:56px }
+  .band h2 { margin-bottom:30px; font-size:clamp(40px,10.8vw,60px) }
+  .pair, .foundations { grid-template-columns:1fr; gap:34px }
+  .pair article + article { padding-top:34px; border-top:1px solid var(--rule) }
+  .pair article + article::before { display:none }
+  .pair h3 { font-size:clamp(30px,8vw,40px) }
+  .portrait { width:clamp(86px,25vw,120px) }
+  .person { gap:18px; margin-bottom:6px }
+  .role { margin-bottom:8px }
+  .pair .pill { font-size:14px; padding:0 18px }
+  .foundations cite { margin-top:14px }
+  #resources img { aspect-ratio:1.6 }
+  .library-heading { flex-direction:column; gap:0; margin-bottom:26px }
+  .library-heading h2 { margin-bottom:14px }
+  .screen iframe { border-radius:10px }
+  .byline { font-size:14px; gap:10px }
+  .playlist button { gap:11px; font-size:15px }
+  .filters button { font-size:13px; padding:10px clamp(10px,3vw,16px) }
+  .playlist .circle { width:34px; height:34px }
+  .byline a { min-height:28px }
 }

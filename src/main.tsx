@@ -4,8 +4,9 @@ import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen,
   ChevronDown, Heart, HeartHandshake, Mail, Menu, Phone, Play, Sunrise, X,
 } from 'lucide-react'
-import { church, messages, panels, slides, type OpenPanel, type Panel } from './content'
-import { Details } from './Details'
+import { church, messages, slides, type Message } from './content'
+import { Beliefs, Pastors, Resources, Connect, Services } from './Sections'
+import { VideoLibrary } from './VideoLibrary'
 import './styles.css'
 
 function Brand() {
@@ -17,9 +18,23 @@ function Brand() {
   )
 }
 
-function Header({ open }: { open: OpenPanel }) {
+function Header() {
   const [mobile, setMobile] = useState(false)
   const [expanded, setExpanded] = useState('')
+  const [compact, setCompact] = useState(false)
+  const [current, setCurrent] = useState('home')
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main [id], footer[id]'))
+    function trackLocation() {
+      setCompact(window.scrollY > 42)
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 3
+      const section = sections.filter(node => node.getBoundingClientRect().top < 130).pop()
+      setCurrent(atEnd ? 'contact' : section?.id ?? 'home')
+    }
+    trackLocation()
+    window.addEventListener('scroll', trackLocation, { passive: true })
+    return () => window.removeEventListener('scroll', trackLocation)
+  }, [])
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   function closeMenu() {
@@ -33,10 +48,10 @@ function Header({ open }: { open: OpenPanel }) {
     document.addEventListener('pointerdown', clickOutside)
     return () => document.removeEventListener('pointerdown', clickOutside)
   }, [])
-  function dropdown(name: string, children: ReactNode) {
+  function dropdown(name: string, targets: string[], children: ReactNode) {
     const visible = expanded === name
     return (
-      <div className="dropdown">
+      <div className={targets.includes(current) ? "dropdown active" : "dropdown"}>
         <button className="expand" onClick={() => setExpanded(visible ? '' : name)} aria-expanded={visible}>
           {name}<ChevronDown size={15} />
         </button>
@@ -45,7 +60,7 @@ function Header({ open }: { open: OpenPanel }) {
     )
   }
   return (
-    <header ref={header} className={mobile ? 'menu-open' : ''}
+    <header ref={header} className={(mobile ? 'menu-open ' : '') + (compact ? 'compact' : '')}
       onClick={event => {
         if ((event.target as Element).closest('a,button:not(.expand,.hamburger)')) closeMenu()
       }}
@@ -63,22 +78,23 @@ function Header({ open }: { open: OpenPanel }) {
       <div className="wrap nav-row">
         <Brand />
         <nav id="navigation" aria-label="Main">
-          <a href="#home" aria-current="page">Home</a>
-          {dropdown('About Us', <>
+          <a href="#home" aria-current={['home', 'gatherings'].includes(current) ? 'location' : undefined}>Home</a>
+          {dropdown('About Us', ['about', 'pastors', 'beliefs'], <>
             <a href="#about">Our Church</a>
-            <button onClick={() => open('leaders')}>Our Pastors</button>
-            <button onClick={() => open('beliefs')}>What We Believe</button>
+            <a href="#pastors">Our Pastors</a>
+            <a href="#beliefs">What We Believe</a>
           </>)}
-          <a href="#messages">Messages</a>
-          {dropdown('Resources', <>
-            <button onClick={() => open('study')}>Bible Study</button>
-            <button onClick={() => open('identity')}>Your Identity in Christ</button>
-            <button onClick={() => open('healing')}>Healing Scriptures</button>
-            <button onClick={() => open('prayer')}>Request Prayer</button>
+          <a href="#messages" aria-current={current === 'messages' ? 'location' : undefined}>Messages</a>
+          {dropdown('Resources', ['resources', 'identity', 'healing', 'study', 'sunday', 'services', 'prayer', 'connect'], <>
+            <a href="#sunday">Sunday Worship</a>
+            <a href="#study">Bible Study</a>
+            <a href="#identity">Your Identity in Christ</a>
+            <a href="#healing">Healing Scriptures</a>
+            <a href="#prayer">Request Prayer</a>
           </>)}
-          <a href="#contact">Contact</a>
+          <a href="#contact" aria-current={current === 'contact' ? 'location' : undefined}>Contact</a>
         </nav>
-        <button className="give outline" onClick={() => open('give')}><Heart size={18} />Give</button>
+        <a className="give outline" href="#give"><Heart size={18} />Give</a>
         <button className="hamburger" ref={toggle} aria-expanded={mobile} aria-controls="navigation"
           onClick={() => {setMobile(!mobile); setExpanded('')}} aria-label={mobile ? 'Close navigation' : 'Open navigation'}>
           {mobile ? <X /> : <Menu />}
@@ -88,7 +104,7 @@ function Header({ open }: { open: OpenPanel }) {
   )
 }
 
-function Hero({ open }: { open: OpenPanel }) {
+function Hero() {
   const [index, setIndex] = useState(0)
   const start = useRef<{x: number, y: number} | null>(null)
   const slide = slides[index]
@@ -121,8 +137,8 @@ function Hero({ open }: { open: OpenPanel }) {
           </div>
         </div>
         <div className="actions">
-          <button className="pill gold" onClick={() => open(slide.panel)}>{slide.action}<ArrowUpRight size={19}/></button>
-          <button className="pill outline" onClick={() => open('watch')}><Play size={16} fill="currentColor" />Watch Online</button>
+          <a className="pill gold" href={"#" + slide.target}>{slide.action}<ArrowUpRight size={19}/></a>
+          <a className="pill outline" href="#messages"><Play size={16} fill="currentColor" />Watch Online</a>
         </div>
       </div>
       <div className="wrap hero-controls">
@@ -138,64 +154,43 @@ function Hero({ open }: { open: OpenPanel }) {
 }
 
 const gatherings = [
-  { icon: Sunrise, title: 'Sunday Worship', detail: 'Sundays at 8:00 AM ET', panel: 'sunday' },
-  { icon: BookOpen, title: 'Bible Study', detail: 'Tuesdays at 7:00 PM ET', panel: 'study' },
-  { icon: HeartHandshake, title: 'Need Prayer?', detail: 'Send a prayer request', panel: 'prayer' },
+  { icon: Sunrise, title: 'Sunday Worship', detail: 'Sundays at 8:00 AM ET', target: 'sunday' },
+  { icon: BookOpen, title: 'Bible Study', detail: 'Tuesdays at 7:00 PM ET', target: 'study' },
+  { icon: HeartHandshake, title: 'Need Prayer?', detail: 'Send a prayer request', target: 'prayer' },
 ] as const
 
-function Gatherings({ open }: { open: OpenPanel }) {
+function Gatherings() {
   return <section id="gatherings" aria-label="Gatherings and prayer">
     <div className="wrap gathering-row">
-      {gatherings.map(({icon: Icon, title, detail, panel}) =>
-        <button key={panel} onClick={() => open(panel)}>
+      {gatherings.map(({icon: Icon, title, detail, target}) =>
+        <a key={target} href={"#" + target}>
           <span className="symbol"><Icon strokeWidth={1.5} /></span>
           <span><strong>{title}</strong><span>{detail}</span></span>
           <ArrowUpRight className="diagonal" strokeWidth={1.6} />
-        </button>
+        </a>
       )}
     </div>
   </section>
 }
 
-function About({ open }: { open: OpenPanel }) {
+function About() {
   return <section id="about" className="wrap split">
     <img src="./images/community.webp" alt="" loading="lazy" />
     <div>
       <p className="eyebrow">Our church</p>
       <h2>There’s a place<br/> <em>for you here.</em></h2>
       <p>Abiding Life Grace &amp; Faith Church is a Christian community rooted in Loudoun County, Virginia. We gather online for worship and Bible study with friends near and far.</p>
-      <p>Whether you’re opening a Bible for the first time or have followed Jesus for years, we’d love to get to know you.</p>
+      <p>In 2004, Pastor Ken Miller brought his teaching, outreach, and broadcast work together as Abiding Life Christian Ministries. Today, our partnership with Project Grace Movement helps families join our services from around the world.</p>
+      <p>New here? Start with a Sunday message or bring your questions to our Tuesday study. You’re welcome to listen and learn at your own pace.</p>
       <div className="actions">
-        <button className="pill dark" onClick={() => open('leaders')}>Meet Our Pastors<ArrowRight size={18}/></button>
-        <button className="text-link" onClick={() => open('beliefs')}>What We Believe<ArrowUpRight size={17}/></button>
+        <a className="pill dark" href="#pastors">Meet Our Pastors<ArrowRight size={18}/></a>
+        <a className="text-link" href="#beliefs">What We Believe<ArrowUpRight size={17}/></a>
       </div>
     </div>
   </section>
 }
 
-function Messages() {
-  return <section id="messages">
-    <div className="wrap split">
-      <div>
-        <p className="eyebrow">Messages</p>
-        <h2>From the <em>Word.</em></h2>
-        <div className="sermons">
-          {messages.map(({title, video, speaker}) =>
-            <a key={video} href={'https://www.youtube.com/watch?v=' + video} target="_blank" rel="noreferrer">
-              <span className="circle"><Play size={15} fill="currentColor" /></span>
-              <span>{title}<small>{speaker}</small></span>
-              <ArrowUpRight size={20}/>
-            </a>
-          )}
-        </div>
-        <a className="text-link" href={church.youtube} target="_blank" rel="noreferrer">View All Messages<ArrowUpRight size={18}/></a>
-      </div>
-      <img src="./images/study.webp" alt="" loading="lazy" />
-    </div>
-  </section>
-}
-
-function Footer({ open }: { open: OpenPanel }) {
+function Footer() {
   return <footer id="contact">
     <div className="wrap">
       <div className="footer-top">
@@ -207,10 +202,10 @@ function Footer({ open }: { open: OpenPanel }) {
         </div>
         <div>
           <h3>Connect</h3>
-          <button onClick={() => open('sunday')}>Sunday Worship</button>
-          <button onClick={() => open('study')}>Bible Study</button>
-          <button onClick={() => open('prayer')}>Request Prayer</button>
-          <button onClick={() => open('give')}>Give</button>
+          <a href="#sunday">Sunday Worship</a>
+          <a href="#study">Bible Study</a>
+          <a href="#prayer">Request Prayer</a>
+          <a href="#give">Give</a>
         </div>
         <div>
           <h3>Follow along</h3>
@@ -229,29 +224,30 @@ function Footer({ open }: { open: OpenPanel }) {
 }
 
 function App() {
-  const [panel, setPanel] = useState<Panel | null>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
+  const [selection, setSelection] = useState<{message: Message, revision: number}>({message: messages[0], revision: 0})
+  const [filter, setFilter] = useState('All')
+  function select(message: Message) {
+    setSelection(previous => ({message, revision: previous.revision + 1}))
+    if (filter !== message.category) setFilter('All')
+  }
   useEffect(() => {
-    if (panel) dialog.current?.showModal()
-  }, [panel])
+    const target = document.getElementById(window.location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+  }, [])
   return <>
-    <Header open={setPanel} />
+    <Header />
     <main>
-      <Hero open={setPanel} />
-      <Gatherings open={setPanel} />
-      <About open={setPanel} />
-      <Messages />
+      <Hero />
+      <Gatherings />
+      <About />
+      <Pastors select={select} />
+      <Beliefs />
+      <VideoLibrary selected={selection.message} revision={selection.revision} select={select} filter={filter} setFilter={setFilter} />
+      <Services select={select} />
+      <Resources />
+      <Connect />
     </main>
-    <Footer open={setPanel} />
-    <dialog ref={dialog} onClose={() => setPanel(null)} aria-labelledby="panel-heading"
-      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
-      {panel && <div className="panel">
-        <button className="close circle" aria-label="Close" onClick={() => dialog.current?.close()}><X size={21}/></button>
-        <p className="eyebrow">Abiding Life</p>
-        <h2 id="panel-heading">{panels[panel]}</h2>
-        <Details panel={panel} />
-      </div>}
-    </dialog>
+    <Footer />
   </>
 }
 
